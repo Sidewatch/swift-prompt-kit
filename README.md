@@ -4,12 +4,12 @@ Reusable, file-backed prompt/snippet primitives for editor and agent tooling —
 
 ## Features
 
-- ✂️ **Titled snippets** — `Prompt { title, body }`: the `Codable`/`Equatable` atom a Prompts or Commands list stores
-- 📄 **File-backed prompts** — `PromptFile`: one `.md` file = one prompt. Optional YAML frontmatter (`title` / `description`, the `SKILL.md` convention) with a sensible no-frontmatter fallback (prettified filename → title, first non-empty line → description). `parse` / `serialized` round-trip; `read(_:)` lists a folder sorted by title; `create(in:base:content:)` writes a uniquely-named file; `projectDirectory(root:)` is the committed `<root>/.sidewatch/prompts` convention
-- 🏷️ **Origin** — `PromptFile.origin` (`PromptOrigin.global` / `.project`) is stamped by the folder a file was read from (`read(_:origin:)`, `load(_:origin:)`), never by the file. `runsOnSend` is true only for the person's own `command: true`; a project's command is pasted for the person to read. `allowsSensitivePlaceholders` is false for a project prompt
-- 🔤 **Placeholder expansion** — `PromptPlaceholders.expand(_:context:clipboard:now:)` fills `{file}`, `{filename}`, `{selection}`, `{line}`, `{branch}`, `{repo}`, `{date}`/`{today}`, `{time}`, `{datetime}`, `{clipboard}` against live editor/repo context. **Pure**: the clipboard string and the reference `Date` are injected by the caller, so expansion is deterministic and needs no AppKit. Unknown `{…}` tokens are left untouched; `allowsSensitive: false` leaves `{clipboard}` and `{selection}` verbatim too (`PromptPlaceholders.sensitiveTokens`)
-- 🪶 **Zero dependencies** — Foundation only
-- 🧪 **Tested** — frontmatter parse edge-cases (quotes, colons-in-values, unknown keys, fallbacks), serialize round-trip, slug/dedup, folder create+read, and every placeholder token
+- **Titled snippets** — `Prompt { title, body }`: the `Codable`/`Equatable` atom a Prompts or Commands list stores
+- **File-backed prompts** — `PromptFile`: one `.md` file = one prompt. Optional YAML frontmatter (`title` / `description`, the `SKILL.md` convention) with a sensible no-frontmatter fallback (prettified filename → title, first non-empty line → description). `parse` / `serialized` round-trip; `read(_:)` lists a folder sorted by title; `create(in:base:content:)` writes a uniquely-named file; `projectDirectory(root:)` is the committed `<root>/.sidewatch/prompts` convention
+- **Origin** — `PromptFile.origin` (`PromptOrigin.global` / `.project`) is stamped by the folder a file was read from (`read(_:origin:)`, `load(_:origin:)`), never by the file. `runsOnSend` is true only for the person's own `command: true`; a project's command is pasted for the person to read. `allowsSensitivePlaceholders` is false for a project prompt
+- **Placeholder expansion** — `PromptPlaceholders.expand(_:context:clipboard:now:)` fills `{file}`, `{filename}`, `{selection}`, `{line}`, `{branch}`, `{repo}`, `{date}`/`{today}`, `{time}`, `{datetime}`, `{clipboard}` against live editor/repo context. **Pure**: the clipboard string and the reference `Date` are injected by the caller, so expansion is deterministic and needs no AppKit. Unknown `{…}` tokens are left untouched; `allowsSensitive: false` leaves `{clipboard}` and `{selection}` verbatim too (`PromptPlaceholders.sensitiveTokens`)
+- **Zero dependencies** — Foundation only
+- **Tested** — frontmatter parse edge-cases (quotes, colons-in-values, unknown keys, fallbacks), serialize round-trip, slug/dedup, folder create+read, and every placeholder token
 
 ## Requirements
 
