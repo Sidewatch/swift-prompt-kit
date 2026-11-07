@@ -30,6 +30,9 @@ public struct PromptFile: Equatable {
     /// `category:` in the frontmatter — a free-text group label ("Understand", "Debug").
     /// Empty means ungrouped; a picker is free to fall back to its own section for those.
     public var category: String
+    /// `selection: true` in the frontmatter — a prompt about the code a person has selected: an editor
+    /// lists it under Ask Agent and sends it with the selection (``askAgentPrompts(_:)``, ``SelectionQuote``).
+    public var actsOnSelection: Bool
     /// Whose file this is: the person's own library, or a project's committed folder. Not in
     /// the frontmatter — the folder a file was read from says it, and a file cannot promote
     /// itself. A project command is pasted for the person to read rather than run, and never
@@ -39,7 +42,7 @@ public struct PromptFile: Equatable {
     /// A prompt with the given fields; nothing is read or written.
     public init(
         title: String, description: String, body: String, url: URL,
-        isCommand: Bool = false, category: String = "", origin: PromptOrigin = .global
+        isCommand: Bool = false, category: String = "", actsOnSelection: Bool = false, origin: PromptOrigin = .global
     ) {
         self.title = title
         self.description = description
@@ -47,6 +50,7 @@ public struct PromptFile: Equatable {
         self.url = url
         self.isCommand = isCommand
         self.category = category
+        self.actsOnSelection = actsOnSelection
         self.origin = origin
     }
 
@@ -76,7 +80,7 @@ public struct PromptFile: Equatable {
     /// from the text.
     public static func parse(_ raw: String, url: URL, origin: PromptOrigin = .global) -> PromptFile {
         var title = "", description = "", body = raw, category = ""
-        var isCommand = false
+        var isCommand = false, actsOnSelection = false
 
         // `.whitespacesAndNewlines` throughout: a file authored on Windows ends every line in
         // CRLF, and CR is not in `.whitespaces`, so trimming with that would miss the `---\r`
@@ -95,6 +99,7 @@ public struct PromptFile: Equatable {
                     case "description": description = value
                     case "command": isCommand = (value.lowercased() == "true")
                     case "category": category = value
+                    case "selection": actsOnSelection = (value.lowercased() == "true")
                     default: break
                     }
                 }
@@ -111,7 +116,7 @@ public struct PromptFile: Equatable {
         }
         return PromptFile(
             title: title, description: description, body: body, url: url,
-            isCommand: isCommand, category: category, origin: origin)
+            isCommand: isCommand, category: category, actsOnSelection: actsOnSelection, origin: origin)
     }
 
     /// True when every non-blank line is a `key: value` pair with a bare token key and
@@ -158,6 +163,7 @@ public struct PromptFile: Equatable {
         if !description.isEmpty { head += "description: \(flattened(description))\n" }
         if !category.isEmpty { head += "category: \(flattened(category))\n" }
         if isCommand { head += "command: true\n" }
+        if actsOnSelection { head += "selection: true\n" }
         head += "---\n\n"
         return head + body
     }
