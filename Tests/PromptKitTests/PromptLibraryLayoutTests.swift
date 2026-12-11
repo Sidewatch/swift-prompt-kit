@@ -45,6 +45,26 @@ final class PromptLibraryLayoutTests: XCTestCase {
         XCTAssertTrue(PromptLibraryLayout.sections(global: [], project: [], preferring: []).isEmpty)
     }
 
+    func testFoldersListMineThenTheProjectsEachByTitleWithNothingGroupedByCategory() {
+        let mine = [file("zeta"), file("Alpha", "Debug"), file("item 10"), file("item 2")]
+        let project = [file("p2", origin: .project), file("P1", "Debug", origin: .project)]
+        let both = PromptLibraryLayout.folders(mine: mine, project: project)
+        XCTAssertEqual(both.map(\.kind), [.mine, .project], "a category makes no section of its own")
+        XCTAssertEqual(both[0].files.map(\.title), ["Alpha", "item 2", "item 10", "zeta"], "by title, any case, numbers as numbers")
+        XCTAssertEqual(both[1].files.map(\.title), ["P1", "p2"])
+        XCTAssertEqual(both.map(\.showsHeader), [true, true])
+    }
+
+    func testAFolderAloneIsNotLabelledAndAnEmptyOneIsLeftOut() {
+        let mineOnly = PromptLibraryLayout.folders(mine: [file("a")], project: [])
+        XCTAssertEqual(mineOnly.map(\.kind), [.mine])
+        XCTAssertEqual(mineOnly.map(\.showsHeader), [false])
+        let projectOnly = PromptLibraryLayout.folders(mine: [], project: [file("b", origin: .project)])
+        XCTAssertEqual(projectOnly.map(\.kind), [.project])
+        XCTAssertEqual(projectOnly.map(\.showsHeader), [false])
+        XCTAssertTrue(PromptLibraryLayout.folders(mine: [], project: []).isEmpty)
+    }
+
     func testTheFilterReadsEveryFieldAndTheScopeIgnoresCase() {
         let f = file("Fix tests", "Debug", body: "run the suite")
         XCTAssertTrue(f.matches(query: "", category: nil))

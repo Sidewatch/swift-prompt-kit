@@ -45,6 +45,22 @@ suffixes, `read`'s title sort, the placeholder expander's injection guards.
   and `{selection}` verbatim. `PromptOriginTests` (three tests). Mutants: `allowsSensitive`
   ignored, and `read` dropping the origin — one failure each.
 
+## Starters and the library by folder — 11 Dec 2026
+
+A host that ships prompts used to copy them into the person's folder, where they could not be told from
+the person's own. Added so it need not: `PromptOrigin.starter` (stamped by the host on prompts it compiles
+in), `PromptOrigin.isTrusted` (the one answer `runsOnSend`, `allowsSensitivePlaceholders` and
+`askAgentPrompts` read; a project's is never trusted), `PromptStarters` (`isReplaced`, `remaining`,
+`offered`, `add`) and `PromptLibraryLayout.folders(mine:project:)`.
+
+- Checked: a project prompt is still untrusted on every one of the three paths; nothing in the package
+  stamps `.starter` (`read` and `load` take the origin from the caller); a starter the person has a copy of
+  (same title, any case, spaces trimmed) is offered once, as theirs; a project prompt with a starter's
+  title does not stand in for it; an added starter reads back whole (title, description, category, text,
+  both flags) as `.global`, and adding it again writes nothing.
+- Tests: `PromptStartersTests` (5), `PromptLibraryLayoutTests` (+2), `PromptOriginTests` (+1),
+  `AskAgentTests` (starters). The mutants run against them are recorded in the History line below.
+
 ## Known non-issues (do not "fix" these again)
 
 - None recorded.
@@ -54,3 +70,4 @@ suffixes, `read`'s title sort, the placeholder expander's injection guards.
 - 17 Sep 2026 — full audit (app + all 20 libraries), Claude with David.
 - 18 Sep 2026 — logic review (every source and test file, line by line), Claude with David.
 - 9 Oct 2026 — security review: `PromptOrigin`, `runsOnSend`, `allowsSensitive` (section above); 37 tests.
+- 11 Dec 2026 — starters and the library by folder (section above): `PromptOrigin.starter` and `isTrusted`, `PromptStarters` (`isReplaced`, `remaining`, `offered`, `add`), `PromptLibraryLayout.folders`. 58 tests. 25 breaks, 25 caught: a starter untrusted and a project trusted, `runsOnSend` and the sensitive placeholders asked of nothing, Ask Agent ignoring the origin, a starter replaced by a project's prompt, by another starter, only by the exact case, with its spaces kept, by a prefix; `remaining` keeping all and keeping only the replaced; `offered` in the wrong order and without the person's own; the folders' labels always, never and when either holds something, their rows unsorted, sorted by code point, the project first, an empty folder kept; `add` writing a starter the person has, writing the text without its front matter, naming the file otherwise, and saying nothing was written.

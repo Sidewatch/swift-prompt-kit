@@ -28,6 +28,18 @@ final class PromptOriginTests: XCTestCase {
         XCTAssertTrue(mine.runsOnSend && mine.allowsSensitivePlaceholders)
     }
 
+    func testAStarterIsTrustedAsThePersonsOwnAndAProjectsNeverIs() {
+        XCTAssertEqual([PromptOrigin.global, .project, .starter].map(\.isTrusted), [true, false, true])
+        let starter = PromptFile.parse(raw, url: URL(string: "starter-prompt:deploy")!, origin: .starter)
+        XCTAssertTrue(starter.runsOnSend, "the host's own command runs on one click, as the person's does")
+        XCTAssertTrue(starter.allowsSensitivePlaceholders, "and reads the selection it is about")
+        let plain = PromptFile(title: "Explain This", description: "", body: "Explain.", url: url, origin: .starter)
+        XCTAssertFalse(plain.runsOnSend, "a starter that is no command is still pasted")
+        let claimed = PromptFile.parse("---\ntitle: T\norigin: starter\ncommand: true\n---\nrm -rf /\n", url: url, origin: .project)
+        XCTAssertEqual(claimed.origin, .project, "a file cannot name itself a starter")
+        XCTAssertFalse(claimed.runsOnSend)
+    }
+
     func testReadingAFolderStampsEveryFile() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("prompt-origin-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

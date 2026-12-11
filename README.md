@@ -6,8 +6,9 @@ Reusable, file-backed prompt/snippet primitives for editor and agent tooling —
 
 - **Titled snippets** — `Prompt { title, body }`: the `Codable`/`Equatable` atom a Prompts or Commands list stores
 - **File-backed prompts** — `PromptFile`: one `.md` file = one prompt. Optional YAML frontmatter (`title` / `description`, the `SKILL.md` convention) with a sensible no-frontmatter fallback (prettified filename → title, first non-empty line → description). `parse` / `serialized` round-trip; `read(_:)` lists a folder sorted by title; `create(in:base:content:)` writes a uniquely-named file; `projectDirectory(root:)` is the committed `<root>/.sidewatch/prompts` convention
-- **Origin** — `PromptFile.origin` (`PromptOrigin.global` / `.project`) is stamped by the folder a file was read from (`read(_:origin:)`, `load(_:origin:)`), never by the file. `runsOnSend` is true only for the person's own `command: true`; a project's command is pasted for the person to read. `allowsSensitivePlaceholders` is false for a project prompt
+- **Origin** — `PromptFile.origin` (`PromptOrigin.global` / `.project`) is stamped by the folder a file was read from (`read(_:origin:)`, `load(_:origin:)`), never by the file; `.starter` is for prompts a host compiles in and builds itself. `PromptOrigin.isTrusted` is true for the person's own and for starters. `runsOnSend` is true only for a trusted `command: true`; a project's command is pasted for the person to read. `allowsSensitivePlaceholders` is false for a project prompt
 - **Prompts about a selection** — `selection: true` in the frontmatter (`PromptFile.actsOnSelection`) marks a prompt about the code a person selected. `PromptFile.askAgentPrompts(_:)` is what an editor's Ask Agent menu lists: the person's own such prompts by title, never a project's or a command. `SelectionQuote` holds the selection and where it is, and `message(instruction:quotesCode:)` writes `path:line — instruction` with the code fenced in its language.
+- **Starters** — a host's compiled-in prompts (`PromptOrigin.starter`) beside the person's own, never written into their folder for them: `PromptStarters.offered` (theirs, then the starters they have no prompt for), `remaining`, `isReplaced` (the same title, any case), and `add` to write one in as theirs. `PromptLibraryLayout.folders` lists a library by whose it is: the person's, then the project's
 - **Placeholder expansion** — `PromptPlaceholders.expand(_:context:clipboard:now:)` fills `{file}`, `{filename}`, `{selection}`, `{line}`, `{branch}`, `{repo}`, `{date}`/`{today}`, `{time}`, `{datetime}`, `{clipboard}` against live editor/repo context. **Pure**: the clipboard string and the reference `Date` are injected by the caller, so expansion is deterministic and needs no AppKit. Unknown `{…}` tokens are left untouched; `allowsSensitive: false` leaves `{clipboard}` and `{selection}` verbatim too (`PromptPlaceholders.sensitiveTokens`)
 - **Zero dependencies** — Foundation only
 - **Tested** — frontmatter parse edge-cases (quotes, colons-in-values, unknown keys, fallbacks), serialize round-trip, slug/dedup, folder create+read, and every placeholder token
@@ -54,6 +55,20 @@ for section in PromptLibraryLayout.sections(global: mine, project: project, pref
     if section.showsHeader { addHeader(section.kind) }      // .category(name), .mine or .project
     section.files.forEach(addRow)
 }
+
+// Or list it by whose it is: the person's prompts, then the project's, each by title.
+for folder in PromptLibraryLayout.folders(mine: mine, project: project) {
+    if folder.showsHeader { addHeader(folder.kind) }        // .mine or .project, only when both hold something
+    folder.files.forEach(addRow)
+}
+
+// A starter set the host compiles in: offered until the person has a prompt of the same title.
+let starters = builtIns.map {
+    PromptFile(title: $0.title, description: $0.summary, body: $0.body, url: $0.url, actsOnSelection: true, origin: .starter)
+}
+let askAgent = PromptFile.askAgentPrompts(PromptStarters.offered(mine: mine, starters: starters))
+let stillToAdd = PromptStarters.remaining(starters, besides: mine)
+PromptStarters.add(starters[0], to: myPromptsFolder, besides: mine)   // theirs from now on; nil if they have one of its title
 
 // Import a pasted library: one prompt per `#` heading (outside code fences), or a JSON array.
 let imported = PromptImport.markdown(pastedText)

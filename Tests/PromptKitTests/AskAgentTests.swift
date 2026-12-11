@@ -32,8 +32,11 @@ final class AskAgentTests: XCTestCase {
         let listed = PromptFile.askAgentPrompts([
             prompt("Review This"), prompt("Explain This"), prompt("Plain", selection: false),
             prompt("Project One", origin: .project), prompt("Run It", command: true), prompt("fix this"),
+            prompt("Test This", origin: .starter), prompt("Starter Command", command: true, origin: .starter),
+            prompt("Starter Plain", selection: false, origin: .starter),
         ])
-        XCTAssertEqual(listed.map(\.title), ["Explain This", "fix this", "Review This"])
+        XCTAssertEqual(listed.map(\.title), ["Explain This", "fix this", "Review This", "Test This"])
+        XCTAssertEqual(listed.last?.origin, .starter, "the host's starters are listed beside the person's own")
     }
 
     func testTheMessageQuotesTheCodeInItsLanguage() {

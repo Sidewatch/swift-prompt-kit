@@ -33,9 +33,9 @@ public struct PromptFile: Equatable {
     /// `selection: true` in the frontmatter — a prompt about the code a person has selected: an editor
     /// lists it under Ask Agent and sends it with the selection (``askAgentPrompts(_:)``, ``SelectionQuote``).
     public var actsOnSelection: Bool
-    /// Whose file this is: the person's own library, or a project's committed folder. Not in
-    /// the frontmatter — the folder a file was read from says it, and a file cannot promote
-    /// itself. A project command is pasted for the person to read rather than run, and never
+    /// Whose prompt this is: the person's own library's, a project's committed folder's, or one the
+    /// host ships. Not in the frontmatter — the folder a file was read from says it, and a file
+    /// cannot promote itself. A project command is pasted for the person to read rather than run, and never
     /// filled from the clipboard or the selection (``PromptPlaceholders/expand(_:context:clipboard:now:allowsSensitive:)``).
     public let origin: PromptOrigin
 
@@ -55,12 +55,13 @@ public struct PromptFile: Equatable {
     }
 
     /// Whether a host may run this prompt as a command on one click: a command of the person's
-    /// own. A project's command is still a command, pasted unsubmitted.
-    public var runsOnSend: Bool { isCommand && origin == .global }
+    /// own, or one of the host's starters (``PromptOrigin/isTrusted``). A project's command is still
+    /// a command, pasted unsubmitted.
+    public var runsOnSend: Bool { isCommand && origin.isTrusted }
 
     /// Whether `{clipboard}` and `{selection}` may be filled in when this prompt is used — only
-    /// for the person's own prompts.
-    public var allowsSensitivePlaceholders: Bool { origin == .global }
+    /// for the person's own prompts and the host's starters, never a project's.
+    public var allowsSensitivePlaceholders: Bool { origin.isTrusted }
 
     /// Bridges to the snippet type the send / insert / placeholder paths already take.
     public var prompt: Prompt { Prompt(title: title, body: body) }

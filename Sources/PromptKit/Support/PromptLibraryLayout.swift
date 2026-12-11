@@ -2,7 +2,7 @@
 //  PromptLibraryLayout.swift
 //  PromptKit
 //
-//  How a prompt library is listed: categories in order, then each folder's uncategorised prompts.
+//  How a prompt library is listed: by category then folder, or by folder alone.
 //
 //  Created by David Sherlock on 10/21/26.
 //  Copyright © 2026 ArrayPress Limited. MIT licence.
@@ -43,6 +43,21 @@ public enum PromptLibraryLayout {
         if !looseGlobal.isEmpty { out.append(PromptSection(kind: .mine, showsHeader: headers, files: looseGlobal)) }
         if !looseProject.isEmpty { out.append(PromptSection(kind: .project, showsHeader: headers, files: looseProject)) }
         return out
+    }
+
+    /// The sections of a list that shows two folders and groups nothing by category: the person's prompts,
+    /// then the project's, each by title, commands among the rest. A section is labelled only when both are
+    /// listed, since one folder alone needs nothing to be told from. Empty sections are left out.
+    public static func folders(mine: [PromptFile], project: [PromptFile]) -> [PromptSection] {
+        let both = !mine.isEmpty && !project.isEmpty
+        let listed: [(PromptSectionKind, [PromptFile])] = [(.mine, mine), (.project, project)]
+        return listed.filter { !$0.1.isEmpty }.map { kind, files in
+            PromptSection(kind: kind, showsHeader: both, files: byTitle(files))
+        }
+    }
+
+    private static func byTitle(_ files: [PromptFile]) -> [PromptFile] {
+        files.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
     }
 
     private static func same(_ a: String, _ b: String) -> Bool { a.caseInsensitiveCompare(b) == .orderedSame }
