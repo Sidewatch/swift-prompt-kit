@@ -62,6 +62,13 @@ for folder in PromptLibraryLayout.folders(mine: mine, project: project) {
     folder.files.forEach(addRow)
 }
 
+// Or as a tree: prompts, then commands, each by category, then the prompts that name none.
+for group in PromptLibraryLayout.tree(mine: mine, project: project, preferring: ["Plan", "Build", "Debug"]) {
+    addGroup(group.kind)                                    // .prompts or .commands; an empty one is left out
+    for category in group.categories { addCategory(category.name, category.files) }
+    group.loose.forEach(addRow)                             // file.origin says whether it is the project's
+}
+
 // A starter set the host compiles in: offered until the person has a prompt of the same title.
 let starters = builtIns.map {
     PromptFile(title: $0.title, description: $0.summary, body: $0.body, url: $0.url, actsOnSelection: true, origin: .starter)
