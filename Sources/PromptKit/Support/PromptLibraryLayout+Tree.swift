@@ -2,7 +2,7 @@
 //  PromptLibraryLayout+Tree.swift
 //  PromptKit
 //
-//  A library as a tree: prompts and commands, each by category.
+//  A library as two lists: prompts, then commands.
 //
 //  Created by David Sherlock on 12/12/26.
 //  Copyright © 2026 ArrayPress Limited. MIT licence.
@@ -11,23 +11,25 @@
 import Foundation
 
 extension PromptLibraryLayout {
-    /// The person's (`mine`) and the project's prompts as a tree: Prompts, then Commands (`command: true`), an
-    /// empty group left out. Inside each, its categories in ``orderedCategories(of:preferring:)`` order, one
-    /// category whatever its spelling and whichever folder a prompt came from, then the prompts that name none.
-    /// Every list is by title, the two folders' prompts side by side: where a prompt came from is its own fact
-    /// (`PromptFile.origin`), not a split of the tree.
-    public static func tree(mine: [PromptFile], project: [PromptFile], preferring order: [String]) -> [PromptTreeGroup] {
-        let all = mine + project
+    /// A library as two lists, Prompts then Commands (`command: true`), each by title, an empty one left out. It
+    /// holds the person's prompts (`mine`), the project's, and each of a host's built-in `starters` that none of
+    /// the person's replaces (``PromptStarters/isReplaced(_:by:)``) and whose title is not in `hidden` (any case):
+    /// where a prompt came from is its own fact (`PromptFile.origin`), never a split of the list.
+    public static func tree(
+        mine: [PromptFile], project: [PromptFile], starters: [PromptFile] = [], hidden: Set<String> = []
+    ) -> [PromptTreeGroup] {
+        let hiddenKeys = Set(hidden.map(starterKey))
+        let builtIns = PromptStarters.remaining(starters, besides: mine).filter { !hiddenKeys.contains(starterKey($0.title)) }
+        let all = mine + project + builtIns
         return PromptTreeKind.allCases.compactMap { kind in
             let files = all.filter { $0.isCommand == (kind == .commands) }
-            guard !files.isEmpty else { return nil }
-            let categorised = files.filter { !$0.category.isEmpty }
-            let categories = orderedCategories(of: categorised, preferring: order).map { name in
-                PromptTreeCategory(
-                    name: name, files: titled(categorised.filter { $0.category.caseInsensitiveCompare(name) == .orderedSame }))
-            }
-            return PromptTreeGroup(kind: kind, categories: categories, loose: titled(files.filter { $0.category.isEmpty }))
+            return files.isEmpty ? nil : PromptTreeGroup(kind: kind, files: titled(files))
         }
+    }
+
+    /// How a hidden built-in is remembered: its title, in lower case, without the spaces around it.
+    public static func starterKey(_ title: String) -> String {
+        title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
     private static func titled(_ files: [PromptFile]) -> [PromptFile] {

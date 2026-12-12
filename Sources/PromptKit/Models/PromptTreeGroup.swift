@@ -2,7 +2,7 @@
 //  PromptTreeGroup.swift
 //  PromptKit
 //
-//  One top-level group of a library shown as a tree.
+//  One of a library's two lists: its prompts or its commands.
 //
 //  Created by David Sherlock on 12/12/26.
 //  Copyright © 2026 ArrayPress Limited. MIT licence.
@@ -10,19 +10,16 @@
 
 import Foundation
 
-/// One top-level group of a library tree: what it holds, its categories, and the prompts that name none.
+/// One of a library's two lists: what it holds and its prompts, by title.
 public struct PromptTreeGroup: Equatable {
     /// Prompts or commands.
     public let kind: PromptTreeKind
-    /// Its categories, in the preferred order.
-    public let categories: [PromptTreeCategory]
-    /// Its prompts with no category, by title, after the categories.
-    public let loose: [PromptFile]
+    /// Its prompts, by title, wherever each came from (`PromptFile.origin`).
+    public let files: [PromptFile]
 
-    /// A group of `kind` holding `categories`, then `loose`.
-    public init(kind: PromptTreeKind, categories: [PromptTreeCategory], loose: [PromptFile]) {
+    /// A group of `kind` holding `files`.
+    public init(kind: PromptTreeKind, files: [PromptFile]) {
         self.kind = kind
-        self.categories = categories
-        self.loose = loose
+        self.files = files
     }
 }

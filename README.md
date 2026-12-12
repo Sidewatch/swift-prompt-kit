@@ -62,11 +62,10 @@ for folder in PromptLibraryLayout.folders(mine: mine, project: project) {
     folder.files.forEach(addRow)
 }
 
-// Or as a tree: prompts, then commands, each by category, then the prompts that name none.
-for group in PromptLibraryLayout.tree(mine: mine, project: project, preferring: ["Plan", "Build", "Debug"]) {
+// Or as two lists, prompts then commands, with the host's built-ins in them until replaced or hidden.
+for group in PromptLibraryLayout.tree(mine: mine, project: project, starters: builtIns, hidden: hiddenTitles) {
     addGroup(group.kind)                                    // .prompts or .commands; an empty one is left out
-    for category in group.categories { addCategory(category.name, category.files) }
-    group.loose.forEach(addRow)                             // file.origin says whether it is the project's
+    group.files.forEach(addRow)                             // file.origin: .global, .project or .starter
 }
 
 // A starter set the host compiles in: offered until the person has a prompt of the same title.
